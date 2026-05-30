@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Pet Ativo - App Funcional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 410px;
+            height: 840px;
+            background-color: #ffffff;
+            border-radius: 30px;
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 8px solid #333;
+        }
+
+        /* Topo do App */
+        .app-header {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            padding: 25px 20px;
+            color: white;
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .pet-avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background-color: #fff;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .pet-info h2 {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .pet-info p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* Telas/Conteúdo */
+        .app-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            padding-bottom: 40px;
+        }
+
+        .app-screen {
+            display: none;
+        }
+
+        .app-screen.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 16px;
+            color: #2d3436;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Alertas Dinâmicos */
+        .alert-container {
+            margin-bottom: 20px;
+        }
+
+        .alert-card {
+            background-color: #ffeaa7;
+            border-left: 5px solid #fdcb6e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .alert-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .alert-card p {
+            font-size: 13px;
+            color: #2d3436;
+            line-height: 1.4;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            padding-top: 8px;
+        }
+
+        .btn-action {
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-done { background-color: #2ed573; }
+        .btn-edit { background-color: #0984e3; }
+        .btn-delete { background-color: #ff7675; }
+
+        /* Grade de Serviços */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .service-button {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .service-button:hover {
+            transform: scale(1.02);
+            background-color: #f1f2f6;
+        }
+
+        .service-icon {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .service-button span {
+            font-size: 12px;
+            font-weight: 500;
+            color: #485460;
+        }
+
+        /* Formulários e Inputs */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #485460;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .btn-submit {
+            background-color: #6c5ce7;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .btn-location {
+            background-color: #00cec9;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Listas */
+        .list-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .list-item h4 {
+            font-size: 14px;
+            color: #2d3436;
+            margin-bottom: 2px;
+        }
+
+        .list-item p {
+            font-size: 12px;
+            color: #747d8c;
+        }
+
+        /* Caixa de Destaque Financeiro */
+        .finance-card {
+            background-color: #e3fafc;
+            border: 1px solid #99e9f2;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .finance-card h2 { color: #0c8599; font-size: 24px; }
+
+        /* Menu de Navegação */
+        .bottom-nav {
+            background-color: #ffffff;
+            border-top: 1px solid #edf2f7;
+            height: 70px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #a4b0be;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 500;
+            background: none;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: #6c5ce7;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <header class="app-header">
+            <div class="profile-section">
+                <div class="pet-avatar" id="header-emoji" onclick="switchScreen('perfil')">🐶</div>
+                <div class="pet-info">
+                    <h2 id="header-name">Choppa</h2>
+                    <p id="header-details">Bodercoller 12 anos • 24.5 Kg</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-content">
+            
+            <div id="screen-inicio" class="app-screen active">
+                <h3 class="section-title">Alertas de Saúde</h3>
+                <div class="alert-container" id="alert-list"></div>
+
+                <h3 class="section-title">O que você precisa hoje?</h3>
+                <div class="services-grid">
+                    <div class="service-button" onclick="switchScreen('saude')">
+                        <div class="service-icon">📅</div>
+                        <span>Nova Vacina</span>
+                    </div>
+                    <div class="service-button" onclick="switchScreen('clinicas')">
+                        <div class="service-icon">🏥</div>
+                        <span>Buscar Clínicas</span>
+                    </div>
+                    <div class="service-button" onclick="switchScreen('passeadores')">
+                        <div class="service-icon">🦮</div>
+                        <span>Passeadores</span>
+                    </div>
+                    <div class="service-button" onclick="switchScreen('sintomas')">
+                        <div class="service-icon">🤢</div>
+                        <span>Diário de Saúde</span>
+                    </div>
+                    <div class="service-button" onclick="switchScreen('gastos')">
+                        <div class="service-icon">💰</div>
+                        <span>Finanças/Gastos</span>
+                    </div>
+                    <div class="service-button" onclick="switchScreen('perfil')">
+                        <div class="service-icon">⚙️</div>
+                        <span>Editar Pet</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-clinicas" class="app-screen">
+                <h3 class="section-title">🏥 Localizar Clínicas Veterinárias</h3>
+                <button class="btn-location" onclick="findClinicsGPS()">📍 Usar Minha Localização Atual</button>
+                <div class="form-group">
+                    <label>Ou digite sua cidade/bairro para buscar</label>
+                    <input type="text" id="clinic-search-input" placeholder="Ex: Copacabana, São Paulo...">
+                    <button class="btn-submit" onclick="findClinicsSearch()" style="margin-top: 8px; padding: 10px;">Buscar no Mapa</button>
+                </div>
+                <div id="clinic-results-container">
+                    <p style="font-size:13px; color:#a4b0be; text-align:center; padding:30px 15px; border: 1px dashed #cbd5e1; border-radius:12px; margin-top:20px;">
+                        Use sua localização ou digite acima para buscar clínicas abertas agora.
+                    </p>
+                </div>
+            </div>
+
+            <div id="screen-passeadores" class="app-screen">
+                <h3 class="section-title">🦮 Agendar Novo Passeador</h3>
+                <form id="form-walker" onsubmit="addWalker(event)">
+                    <input type="hidden" id="edit-walker-id" value="">
+                    <div class="form-group"><label>Nome do Passeador</label><input type="text" id="walker-name" placeholder="Ex: Mariana Silva" required></div>
+                    <div class="form-group"><label>Data</label><input type="date" id="walker-date" required></div>
+                    <div class="form-group"><label>Horário</label><input type="time" id="walker-time" required></div>
+                    <button type="submit" class="btn-submit" id="btn-form-walker">Agendar Passeio</button>
+                </form>
+                <h3 class="section-title" style="margin-top: 20px;">Passeios Agendados</h3>
+                <div id="walker-list"></div>
+            </div>
+
+            <div id="screen-saude" class="app-screen">
+                <h3 class="section-title">📅 Agendar Vacina ou Remédio</h3>
+                <form id="form-saude" onsubmit="addReminder(event)">
+                    <input type="hidden" id="edit-id-target" value="">
+                    <div class="form-group">
+                        <label>Tipo de Registro</label>
+                        <select id="reminder-type" required>
+                            <option value="⚠️ Vacina">Vacina</option>
+                            <option value="💊 Antipulgas/Vermífugo">Antipulgas ou Vermífugo</option>
+                            <option value="🩺 Consulta">Consulta Veterinária</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Descrição</label><input type="text" id="reminder-desc" placeholder="Ex: Vacina V10" required></div>
+                    <div class="form-group"><label>Data</label><input type="date" id="reminder-date" required></div>
+                    <button type="submit" class="btn-submit" id="btn-form-saude">Salvar na Agenda</button>
+                </form>
+            </div>
+
+            <div id="screen-sintomas" class="app-screen">
+                <h3 class="section-title">🤢 Registrar Estado de Saúde / Humor</h3>
+                <form id="form-sintomas" onsubmit="addSymptom(event)">
+                    <input type="hidden" id="edit-symptom-id" value="">
+                    <div class="form-group">
+                        <label>Como o pet está?</label>
+                        <select id="symptom-status">
+                            <option value="😊 Ativo / Feliz">😊 Ativo / Feliz</option>
+                            <option value="🤢 Vomitou / Enjoado">🤢 Vomitou / Enjoado</option>
+                            <option value="🩹 Mancando / Dor">🩹 Mancando / Dor</option>
+                            <option value="🦟 Coceira / Alergia">🦟 Coceira / Alergia</option>
+                            <option value="💤 Desanimado / Prostrado">💤 Desanimado / Prostrado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Observações extra (Sintomas, comportamento)</label>
+                        <textarea id="symptom-notes" rows="3" placeholder="Ex: Não quis comer a ração..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit" id="btn-form-sintomas">Salvar no Diário</button>
+                </form>
+                <h3 class="section-title" style="margin-top: 20px;">Histórico de Saúde</h3>
+                <div id="symptom-list"></div>
+            </div>
+
+            <div id="screen-gastos" class="app-screen">
+                <h3 class="section-title">💰 Controle de Gastos</h3>
+                <div class="finance-card">
+                    <p>Total gasto este mês</p>
+                    <h2 id="finance-total">R$ 0,00</h2>
+                </div>
+                <form id="form-gastos" onsubmit="addExpense(event)">
+                    <input type="hidden" id="edit-expense-id" value="">
+                    <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" id="expense-value" placeholder="0.00" required></div>
+                    <div class="form-group"><label>Descrição</label><input type="text" id="expense-desc" placeholder="Ex: Ração" required></div>
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <select id="expense-category">
+                            <option value="🍖 Alimentação">Alimentação</option>
+                            <option value="🩺 Saúde / Vet">Saúde / Vet</option>
+                            <option value="✂️ Banho / Lazer">Banho / Lazer</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit" id="btn-form-gastos">Registrar Gasto</button>
+                </form>
+                <h3 class="section-title" style="margin-top: 20px;">Histórico de Compras</h3>
+                <div id="expense-list"></div>
+            </div>
+
+            <div id="screen-perfil" class="app-screen">
+                <h3 class="section-title">👤 Cadastro do Pet</h3>
+                <form id="form-pet" onsubmit="savePetProfile(event)">
+                    <div class="form-group"><label>Nome do Pet</label><input type="text" id="pet-name" required></div>
+                    <div class="form-group"><label>Raça e Idade</label><input type="text" id="pet-breed" required></div>
+                    <div class="form-group"><label>Peso Atual do Pet (Kg)</label><input type="number" step="0.1" id="pet-weight" placeholder="Ex: 24.5" required></div>
+                    <div class="form-group"><label>Alergias / Restrições Médicas</label><input type="text" id="pet-allergies" placeholder="Ex: Alergia a frango, nenhuma"></div>
+                    <div class="form-group"><label>Contato de Emergência</label><input type="text" id="pet-emergency" placeholder="Ex: (11) 99999-9999"></div>
+                    <div class="form-group">
+                        <label>Ícone Representativo</label>
+                        <select id="pet-emoji"><option value="🐶">Cachorro 🐶</option><option value="🐱">Gato 🐱</option></select>
+                    </div>
+                    <button type="submit" class="btn-submit">Atualizar Perfil</button>
+                </form>
+
+                <button class="btn-submit" onclick="generateEmergencyCard()" style="background-color: #ff7675; margin-top: 15px;">📋 Gerar Ficha de Emergência (Print)</button>
+
+                <h3 class="section-title" style="margin-top:25px;">⚖️ Histórico de Pesagem</h3>
+                <div id="weight-list"></div>
+            </div>
+
+            <div id="screen-rg" class="app-screen">
+                <h3 class="section-title">📋 Ficha Médica de Emergência</h3>
+                <div id="rg-content" style="border: 2px dashed #6c5ce7; padding: 20px; border-radius: 15px; background: #faf9ff;"></div>
+                <button class="btn-submit" onclick="switchScreen('perfil')" style="background-color: #747d8c; margin-top: 15px;">Voltar ao Perfil</button>
+            </div>
+
+        </main>
+
+        <nav class="bottom-nav">
+            <button id="nav-btn-inicio" class="nav-item active" onclick="switchScreen('inicio', this)"><div class="nav-icon">🏠</div>Início</button>
+            <button id="nav-btn-clinicas" class="nav-item" onclick="switchScreen('clinicas', this)"><div class="nav-icon">🔍</div>Clínicas</button>
+            <button id="nav-btn-saude" class="nav-item" onclick="switchScreen('saude', this)"><div class="nav-icon">❤️</div>Saúde</button>
+            <button id="nav-btn-passeadores" class="nav-item" onclick="switchScreen('passeadores', this)"><div class="nav-icon">🦮</div>Passeadores</button>
+        </nav>
+
+    </div>
+
+    <script>
+        function switchScreen(screenId, element) {
+            document.querySelectorAll('.app-screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById('screen-' + screenId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if(element) element.classList.add('active');
+            else {
+                const btnTarget = document.getElementById('nav-btn-' + screenId);
+                if(btnTarget) btnTarget.classList.add('active');
+            }
+        }
+
+        // Configuração Padrão Inicial
+        const defaultProfile = { name: "Choppa", breed: "Bodercoller 12 anos", emoji: "🐶", allergies: "Nenhuma", emergency: "(11) 99999-0000", currentWeight: "24.5" };
+        if(!localStorage.getItem('petData')) localStorage.setItem('petData', JSON.stringify(defaultProfile));
+
+        function savePetProfile(e) {
+            e.preventDefault();
+            const name = document.getElementById('pet-name').value;
+            const breed = document.getElementById('pet-breed').value;
+            const currentWeight = document.getElementById('pet-weight').value;
+            const allergies = document.getElementById('pet-allergies').value;
+            const emergency = document.getElementById('pet-emergency').value;
+            const emoji = document.getElementById('pet-emoji').value;
+
+            localStorage.setItem('petData', JSON.stringify({ name, breed, currentWeight, allergies, emergency, emoji }));
+            
+            const today = new Date().toLocaleDateString('pt-BR');
+            let weights = localStorage.getItem('petWeights') ? JSON.parse(localStorage.getItem('petWeights')) : [];
+            if(weights.length === 0 || weights[0].val !== currentWeight) {
+                weights.unshift({ val: currentWeight, date: today, id: Date.now() });
+                localStorage.setItem('petWeights', JSON.stringify(weights));
+            }
+
+            applyPetProfile();
+            renderWeights();
+            switchScreen('inicio');
+        }
+
+        function applyPetProfile() {
+            const pet = JSON.parse(localStorage.getItem('petData'));
+            document.getElementById('header-name').innerText = pet.name;
+            document.getElementById('header-details').innerText = `${pet.breed} • ${pet.currentWeight || '0'} Kg`;
+            document.getElementById('header-emoji').innerText = pet.emoji;
+
+            document.getElementById('pet-name').value = pet.name;
+            document.getElementById('pet-breed').value = pet.breed;
+            document.getElementById('pet-weight').value = pet.currentWeight || '';
+            document.getElementById('pet-allergies').value = pet.allergies;
+            document.getElementById('pet-emergency').value = pet.emergency;
+            document.getElementById('pet-emoji').value = pet.emoji;
+        }
+
+        // ================= MAPAS CLÍNICAS =================
+        function findClinicsGPS() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    window.open(`http://googleusercontent.com/maps.google.com/?q=veterinaria&ll=${position.coords.latitude},${position.coords.longitude}`, '_blank');
+                }, function() { alert("GPS indisponível."); });
+            }
+        }
+        function findClinicsSearch() {
+            const query = document.getElementById('clinic-search-input').value;
+            if(query.trim() !== "") window.open(`http://googleusercontent.com/maps.google.com/?q=veterinaria+${encodeURIComponent(query)}`, '_blank');
+        }
+
+        // ================= HISTÓRICO DE PESO (COM OPÇÃO DE APAGAR) =================
+        function renderWeights() {
+            const list = document.getElementById('weight-list');
+            let weights = localStorage.getItem('petWeights') ? JSON.parse(localStorage.getItem('petWeights')) : [];
+            list.innerHTML = weights.length === 0 ? '<p style="font-size:12px; color:#a4b0be; text-align:center;">Nenhuma pesagem registrada.</p>' : '';
+            weights.forEach(w => {
+                list.innerHTML += `
+                    <div class="list-item" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>⚖️ <strong>${w.val} Kg</strong> <small style="color:#747d8c; margin-left:10px;">${w.date}</small></span>
+                        <button class="btn-action btn-delete" style="padding:4px 8px; font-size:10px;" onclick="deleteWeight(${w.id})">🗑️</button>
+                    </div>`;
+            });
+        }
+        function deleteWeight(id) {
+            let weights = JSON.parse(localStorage.getItem('petWeights'));
+            weights = weights.filter(w => w.id !== id);
+            localStorage.setItem('petWeights', JSON.stringify(weights));
+            
+            // Sincroniza o peso atual do cabeçalho com o último peso restante na lista
+            const pet = JSON.parse(localStorage.getItem('petData'));
+            pet.currentWeight = weights.length > 0 ? weights[0].val : "0";
+            localStorage.setItem('petData', JSON.stringify(pet));
+            
+            applyPetProfile();
+            renderWeights();
+        }
+
+        // ================= DIÁRIO DE SINTOMAS (COM CONTROLES COMPLETOS) =================
+        function addSymptom(e) {
+            e.preventDefault();
+            const status = document.getElementById('symptom-status').value;
+            const notes = document.getElementById('symptom-notes').value;
+            const targetId = document.getElementById('edit-symptom-id').value;
+            const today = new Date().toLocaleDateString('pt-BR');
+            
+            let symptoms = localStorage.getItem('petSymptoms') ? JSON.parse(localStorage.getItem('petSymptoms')) : [];
+            
+            if(targetId) {
+                symptoms = symptoms.map(s => s.id == targetId ? { status, notes, date: s.date, id: s.id } : s);
+                document.getElementById('edit-symptom-id').value = "";
+                document.getElementById('btn-form-sintomas').innerText = "Salvar no Diário";
+            } else {
+                symptoms.unshift({ status, notes, date: today, id: Date.now() });
+            }
+            
+            localStorage.setItem('petSymptoms', JSON.stringify(symptoms));
+            document.getElementById('form-sintomas').reset();
+            renderSymptoms();
+        }
+        function renderSymptoms() {
+            const list = document.getElementById('symptom-list');
+            let symptoms = localStorage.getItem('petSymptoms') ? JSON.parse(localStorage.getItem('petSymptoms')) : [];
+            list.innerHTML = symptoms.length === 0 ? '<p style="font-size:12px; color:#a4b0be; text-align:center;">Nenhum registro ainda.</p>' : '';
+            symptoms.forEach(s => {
+                list.innerHTML += `
+                    <div class="list-item">
+                        <h4>${s.status}</h4>
+                        <p>${s.notes || 'Sem anotações.'}</p>
+                        <small style="display:block; margin:4px 0 8px 0; color:#cbd5e1;">📅 ${s.date}</small>
+                        <div class="alert-actions">
+                            <button class="btn-action btn-edit" onclick="editSymptom(${s.id})">✏️ Editar</button>
+                            <button class="btn-action btn-delete" onclick="deleteSymptom(${s.id})">🗑️ Apagar</button>
+                        </div>
+                    </div>`;
+            });
+        }
+        function editSymptom(id) {
+            let symptoms = JSON.parse(localStorage.getItem('petSymptoms'));
+            const target = symptoms.find(s => s.id === id);
+            if(target) {
+                document.getElementById('symptom-status').value = target.status;
+                document.getElementById('symptom-notes').value = target.notes;
+                document.getElementById('edit-symptom-id').value = target.id;
+                document.getElementById('btn-form-sintomas').innerText = "Atualizar Registro";
+                document.getElementById('form-sintomas').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        function deleteSymptom(id) {
+            let symptoms = JSON.parse(localStorage.getItem('petSymptoms'));
+            localStorage.setItem('petSymptoms', JSON.stringify(symptoms.filter(s => s.id !== id)));
+            renderSymptoms();
+        }
+
+        // ================= GESTÃO DE GASTOS =================
+        function addExpense(e) {
+            e.preventDefault();
+            const value = parseFloat(document.getElementById('expense-value').value);
+            const desc = document.getElementById('expense-desc').value;
+            const category = document.getElementById('expense-category').value;
+            const targetId = document.getElementById('edit-expense-id').value;
+
+            let expenses = localStorage.getItem('petExpenses') ? JSON.parse(localStorage.getItem('petExpenses')) : [];
+
+            if(targetId) {
+                expenses = expenses.map(exp => exp.id == targetId ? { value, desc, category, id: exp.id } : exp);
+                document.getElementById('edit-expense-id').value = "";
+                document.getElementById('btn-form-gastos').innerText = "Registrar Gasto";
+            } else {
+                expenses.unshift({ value, desc, category, id: Date.now() });
+            }
+
+            localStorage.setItem('petExpenses', JSON.stringify(expenses));
+            document.getElementById('form-gastos').reset();
+            renderExpenses();
+        }
+        function renderExpenses() {
+            let expenses = localStorage.getItem('petExpenses') ? JSON.parse(localStorage.getItem('petExpenses')) : [];
+            let total = expenses.reduce((sum, exp) => sum + exp.value, 0);
+            document.getElementById('finance-total').innerText = `R$ ${total.toFixed(2)}`;
+            const list = document.getElementById('expense-list');
+            list.innerHTML = expenses.length === 0 ? '<p style="font-size:12px; color:#a4b0be; text-align:center;">Nenhum gasto este mês.</p>' : '';
+            expenses.forEach(e => {
+                list.innerHTML += `
+                    <div class="list-item">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div><h4>${e.desc}</h4><small>${e.category}</small></div>
+                            <strong>R$ ${e.value.toFixed(2)}</strong>
+                        </div>
+                        <div class="alert-actions" style="margin-top:8px;">
+                            <button class="btn-action btn-edit" onclick="editExpense(${e.id})">✏️ Editar</button>
+                            <button class="btn-action btn-delete" onclick="deleteExpense(${e.id})">🗑️ Apagar</button>
+                        </div>
+                    </div>`;
+            });
+        }
+        function editExpense(id) {
+            let expenses = JSON.parse(localStorage.getItem('petExpenses'));
+            const target = expenses.find(exp => exp.id === id);
+            if(target) {
+                document.getElementById('expense-value').value = target.value;
+                document.getElementById('expense-desc').value = target.desc;
+                document.getElementById('expense-category').value = target.category;
+                document.getElementById('edit-expense-id').value = target.id;
+                document.getElementById('btn-form-gastos').innerText = "Atualizar Gasto";
+                document.getElementById('form-gastos').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        function deleteExpense(id) {
+            let expenses = JSON.parse(localStorage.getItem('petExpenses'));
+            localStorage.setItem('petExpenses', JSON.stringify(expenses.filter(exp => exp.id !== id)));
+            renderExpenses();
+        }
+
+        // ================= FICHA DE EMERGÊNCIA =================
+        function generateEmergencyCard() {
+            const pet = JSON.parse(localStorage.getItem('petData'));
+            document.getElementById('rg-content').innerHTML = `
+                <h2 style="text-align:center; color:#6c5ce7; margin-bottom:15px;">Ficha Médica Emergencial</h2>
+                <p style="margin-bottom:8px;">🐾 <strong>Nome:</strong> ${pet.name}</p>
+                <p style="margin-bottom:8px;">🧬 <strong>Raça/Idade:</strong> ${pet.breed}</p>
+                <p style="margin-bottom:8px;">⚖️ <strong>Peso Calculado:</strong> ${pet.currentWeight} Kg</p>
+                <p style="margin-bottom:8px; color:#d63031;">⚠️ <strong>Alergias:</strong> ${pet.allergies}</p>
+                <p style="margin-bottom:8px; color:#2ed573;">📞 <strong>Contato de Emergência:</strong> ${pet.emergency}</p>
+                <p style="font-size:11px; color:#747d8c; margin-top:20px; text-align:center;">Gerado no App do Pet. Tire um print da tela.</p>
+            `;
+            switchScreen('rg');
+        }
+
+        // ================= PASSEADORES =================
+        function addWalker(e) {
+            e.preventDefault();
+            const name = document.getElementById('walker-name').value;
+            const rawDate = document.getElementById('walker-date').value;
+            const time = document.getElementById('walker-time').value;
+            const targetId = document.getElementById('edit-walker-id').value;
+            const dateParts = rawDate.split('-');
+            const formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+            let walkers = localStorage.getItem('petWalkers') ? JSON.parse(localStorage.getItem('petWalkers')) : [];
+            if(targetId) {
+                walkers = walkers.map(w => w.id == targetId ? { name, date: formattedDate, rawDate, time, id: w.id } : w);
+                document.getElementById('edit-walker-id').value = "";
+                document.getElementById('btn-form-walker').innerText = "Agendar Passeio";
+            } else walkers.push({ name, date: formattedDate, rawDate, time, id: Date.now() });
+            localStorage.setItem('petWalkers', JSON.stringify(walkers));
+            document.getElementById('form-walker').reset();
+            renderWalkers();
+        }
+        function renderWalkers() {
+            const listContainer = document.getElementById('walker-list');
+            let walkers = localStorage.getItem('petWalkers') ? JSON.parse(localStorage.getItem('petWalkers')) : [];
+            listContainer.innerHTML = walkers.length === 0 ? '<p style="font-size:13px; color:#a4b0be; text-align:center;">Nenhum passeio agendado.</p>' : '';
+            walkers.forEach(w => {
+                listContainer.innerHTML += `<div class="list-item"><h4>🦮 ${w.name}</h4><p>📅 ${w.date} às ${w.time}</p><div class="alert-actions" style="margin-top:8px;"><button class="btn-action btn-edit" onclick="editWalker(${w.id})">✏️ Editar</button><button class="btn-action btn-delete" onclick="deleteWalker(${w.id})">🗑️ Apagar</button></div></div>`;
+            });
+        }
+        function editWalker(id) {
+            let walkers = JSON.parse(localStorage.getItem('petWalkers'));
+            const target = walkers.find(w => w.id === id);
+            if(target) {
+                document.getElementById('walker-name').value = target.name;
+                document.getElementById('walker-date').value = target.rawDate;
+                document.getElementById('walker-time').value = target.time;
+                document.getElementById('edit-walker-id').value = target.id;
+                document.getElementById('btn-form-walker').innerText = "Atualizar Passeio";
+            }
+        }
+        function deleteWalker(id) {
+            let walkers = JSON.parse(localStorage.getItem('petWalkers'));
+            localStorage.setItem('petWalkers', JSON.stringify(walkers.filter(w => w.id !== id)));
+            renderWalkers();
+        }
+
+        // ================= AGENDA SAÚDE =================
+        function addReminder(e) {
+            e.preventDefault();
+            const type = document.getElementById('reminder-type').value;
+            const desc = document.getElementById('reminder-desc').value;
+            const rawDate = document.getElementById('reminder-date').value;
+            const targetId = document.getElementById('edit-id-target').value;
+            const dateParts = rawDate.split('-');
+            const formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+            let reminders = localStorage.getItem('petReminders') ? JSON.parse(localStorage.getItem('petReminders')) : [];
+            if(targetId) {
+                reminders = reminders.map(rem => rem.id == targetId ? { type, desc, date: formattedDate, rawDate, id: rem.id } : rem);
+                document.getElementById('edit-id-target').value = "";
+                document.getElementById('btn-form-saude').innerText = "Salvar na Agenda";
+            } else reminders.push({ type, desc, date: formattedDate, rawDate, id: Date.now() });
+            localStorage.setItem('petReminders', JSON.stringify(reminders));
+            document.getElementById('form-saude').reset();
+            renderReminders();
+            switchScreen('inicio');
+        }
+        function renderReminders() {
+            const alertList = document.getElementById('alert-list');
+            let reminders = localStorage.getItem('petReminders') ? JSON.parse(localStorage.getItem('petReminders')) : [];
+            alertList.innerHTML = reminders.length === 0 ? '<div class="alert-card" style="background:#f1f2f6; border-left:5px solid #ced6e0;"><p>Nenhum compromisso pendente.</p></div>' : '';
+            reminders.forEach(rem => {
+                alertList.innerHTML += `<div class="alert-card" id="rem-${rem.id}"><div class="alert-top"><p><strong>${rem.type}:</strong> ${rem.desc}<br><small>📅 ${rem.date}</small></p></div><div class="alert-actions"><button class="btn-action btn-edit" onclick="editReminder(${rem.id})">✏️ Editar</button><button class="btn-action btn-delete" onclick="deleteReminder(${rem.id})">🗑️ Apagar</button><button class="btn-action btn-done" onclick="deleteReminder(${rem.id})">Feito</button></div></div>`;
+            });
+        }
+        function editReminder(id) {
+            let reminders = JSON.parse(localStorage.getItem('petReminders'));
+            const target = reminders.find(rem => rem.id === id);
+            if(target) {
+                document.getElementById('reminder-type').value = target.type;
+                document.getElementById('reminder-desc').value = target.desc;
+                document.getElementById('reminder-date').value = target.rawDate || "";
+                document.getElementById('edit-id-target').value = target.id;
+                document.getElementById('btn-form-saude').innerText = "Atualizar Registro";
+                switchScreen('saude');
+            }
+        }
+        function deleteReminder(id) {
+            let reminders = JSON.parse(localStorage.getItem('petReminders'));
+            localStorage.setItem('petReminders', JSON.stringify(reminders.filter(rem => rem.id !== id)));
+            renderReminders();
+        }
+
+        window.onload = function() {
+            if(!localStorage.getItem('petWeights')) {
+                localStorage.setItem('petWeights', JSON.stringify([{ val: "24.5", date: new Date().toLocaleDateString('pt-BR'), id: Date.now() }]));
+            }
+            applyPetProfile();
+            renderReminders();
+            renderWalkers();
+            renderWeights();
+            renderSymptoms();
+            renderExpenses();
+        };
+    </script>
+</body>
+</html>
